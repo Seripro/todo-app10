@@ -7,7 +7,9 @@ export default defineConfig({
     compatibilityDate: "2026-12-16",
     entrypoint,
     env: {
-      DB: bindings.d1(),
+      DB: bindings.d1({
+        id: "5df6569c-a788-4883-8337-9aa20ea77da0",
+      }),
     },
   },
 });
