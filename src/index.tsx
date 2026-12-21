@@ -24,4 +24,11 @@ app.get("/api/todos", async (c) => {
   return c.json(result);
 });
 
+app.post("/api/todos", async (c) => {
+  const { title } = await c.req.json<{ title: string }>();
+  const db = drizzle(c.env.DB);
+  const [todo] = await db.insert(todos).values({ title: title }).returning();
+  return c.json(todo, 201);
+});
+
 export default app;
