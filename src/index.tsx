@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { drizzle } from "drizzle-orm/d1";
 import Hello from "./hello";
 import { todos } from "./db/schema";
+import { eq } from "drizzle-orm";
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -29,6 +30,25 @@ app.post("/api/todos", async (c) => {
   const db = drizzle(c.env.DB);
   const [todo] = await db.insert(todos).values({ title: title }).returning();
   return c.json(todo, 201);
+});
+
+app.patch("/api/todos/:id", async (c) => {
+  const id = Number(c.req.param("id"));
+
+  const { completed } = await c.req.json<{ completed: boolean }>();
+
+  const db = drizzle(c.env.DB);
+  const [todo] = await db
+    .update(todos)
+    .set({ completed: completed })
+    .where(eq(todos.id, id))
+    .returning();
+
+  if (!todo) {
+    return c.json({ error: "Todoが見つかりません" }, 404);
+  }
+
+  return c.json(todo);
 });
 
 export default app;
