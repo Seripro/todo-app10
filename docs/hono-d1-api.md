@@ -193,6 +193,142 @@ npx hono batch - <<'EOF'
 EOF
 ```
 
+## 9. 画面を作成する
+
+`src/pages.tsx` を作成する。
+
+```tsx
+import { useEffect, useState } from "hono/jsx";
+import { render } from "hono/jsx/dom";
+
+type Todo = {
+  id: number;
+  title: string;
+  completed: boolean;
+  createdAt: Date;
+};
+
+const Pages = () => {
+  const [title, setTitle] = useState("");
+  const [todos, setTodos] = useState<Todo[]>([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const res = await fetch("/api/todos");
+      const newTodos = (await res.json()) as Todo[];
+      setTodos(newTodos);
+    };
+    fetchData();
+  }, []);
+
+  const handleClick = async () => {
+    const res = await fetch("/api/todos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: title }),
+    });
+    const todo = (await res.json()) as Todo;
+    const newTodos = [...todos, todo];
+    setTodos(newTodos);
+  };
+
+  return (
+    <>
+      <h1>Todoアプリ</h1>
+      <input
+        value={title}
+        onChange={(e) => {
+          const target = e.target;
+          if (target && "value" in target && typeof target.value === "string") {
+            setTitle(target.value);
+          }
+        }}
+      />
+      <button onClick={handleClick}>追加</button>
+      {todos.map((todo) => {
+        return (
+          <div key={todo.id}>
+            <input type="checkbox" />
+            <p>{todo.title}</p>
+          </div>
+        );
+      })}
+    </>
+  );
+};
+
+const root = document.getElementById("root");
+if (root) {
+  render(<Pages />, root);
+}
+```
+
+## 10. /home のルートを追加する
+
+`src/index.tsx` の `export default app` より前に追加する。
+
+```tsx
+app.get("/home", (c) => {
+  return c.html(
+    <html lang="ja">
+      <head>
+        <title>Todoアプリ</title>
+      </head>
+      <body>
+        <div id="root"></div>
+        <script
+          type="module"
+          src={import.meta.env.PROD ? "/assets/pages.js" : "/src/pages.tsx"}
+        ></script>
+      </body>
+    </html>,
+  );
+});
+```
+
+## 11. Viteを設定する
+
+`vite.config.ts`：
+
+```ts
+import { cloudflare } from "@cloudflare/vite-plugin";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [cloudflare()],
+  build: {
+    rollupOptions: {
+      input: "src/pages.tsx",
+      output: {
+        entryFileNames: "assets/[name].js",
+      },
+    },
+    minify: true,
+  },
+});
+```
+
+## 12. TypeScriptの型を設定する
+
+`tsconfig.json` の `compilerOptions` を変更する。
+
+```json
+{
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "lib": ["ESNext", "DOM"]
+  }
+}
+```
+
+## 13. 確認する
+
+```sh
+npm run typecheck
+npm run build
+npm run dev
+```
+
 ## 公式ドキュメント
 
 - [Honoプロジェクト作成](https://hono.dev/docs/getting-started/cloudflare-workers)
