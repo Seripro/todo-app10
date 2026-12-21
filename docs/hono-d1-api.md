@@ -329,6 +329,16 @@ npm run build
 npm run dev
 ```
 
+## 14. 本番DBにマイグレーションを適用してデプロイする
+
+`YOUR_DATABASE_ID` は `cloudflare.config.ts` のDB IDに置き換える。本番への適用では `--local` を付けない。
+
+```sh
+npx cf auth login
+npx cf d1 migrations apply YOUR_DATABASE_ID --dir ./drizzle
+npm run deploy
+```
+
 ## 公式ドキュメント
 
 - [Honoプロジェクト作成](https://hono.dev/docs/getting-started/cloudflare-workers)
