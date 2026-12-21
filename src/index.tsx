@@ -51,4 +51,17 @@ app.patch("/api/todos/:id", async (c) => {
   return c.json(todo);
 });
 
+app.delete("/api/todos/:id", async (c) => {
+  const id = Number(c.req.param("id"));
+
+  const db = drizzle(c.env.DB);
+  const [todo] = await db.delete(todos).where(eq(todos.id, id)).returning();
+
+  if (!todo) {
+    return c.json({ error: "Todoが見つかりません" }, 404);
+  }
+
+  return c.body(null, 204);
+});
+
 export default app;
