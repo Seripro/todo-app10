@@ -11,6 +11,7 @@ type Todo = {
 const Pages = () => {
   const [title, setTitle] = useState("");
   const [todos, setTodos] = useState<Todo[]>([]);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -32,9 +33,30 @@ const Pages = () => {
     setTodos(newTodos);
   };
 
+  const handleToggle = async (id: number, completed: boolean) => {
+    setError("");
+    try {
+      const res = await fetch(`/api/todos/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ completed: !completed }),
+      });
+      if (!res.ok) {
+        throw new Error("Todoの更新に失敗しました");
+      }
+      const updatedTodo = (await res.json()) as Todo;
+      setTodos((currentTodos) =>
+        currentTodos.map((todo) => (todo.id === id ? updatedTodo : todo)),
+      );
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Todoの更新に失敗しました");
+    }
+  };
+
   return (
     <>
       <h1>Todoアプリ</h1>
+      {error && <p role="alert">{error}</p>}
       <input
         value={title}
         onChange={(e) => {
@@ -48,7 +70,11 @@ const Pages = () => {
       {todos.map((todo) => {
         return (
           <div key={todo.id}>
-            <input type="checkbox" />
+            <input
+              type="checkbox"
+              checked={todo.completed}
+              onChange={() => handleToggle(todo.id, todo.completed)}
+            />
             <p>{todo.title}</p>
           </div>
         );
