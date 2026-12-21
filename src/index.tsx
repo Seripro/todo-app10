@@ -18,6 +18,21 @@ app.get("/jsx", (c) => {
   );
 });
 
+app.get("/home", (c) => {
+  return c.html(
+    <html lang="ja">
+      <head><title>Todoアプリ</title></head>
+      <body>
+        <div id="root"></div>
+        <script
+          type="module"
+          src={import.meta.env.PROD ? "/assets/pages.js" : "/src/pages.tsx"}
+        ></script>
+      </body>
+    </html>,
+  );
+});
+
 app.get("/api/todos", async (c) => {
   const db = drizzle(c.env.DB);
   const result = await db.select().from(todos).all();
