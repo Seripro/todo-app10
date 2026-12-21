@@ -1,21 +1,27 @@
-```txt
-npm install
-npm run dev
-```
+# todo-app10
 
-```txt
-npm run deploy
-```
+Todoの追加・一覧表示・完了切り替え・削除ができるシンプルなアプリ。
 
-Bindings are declared in `cloudflare.config.ts`. To generate the `Env` type from it, run:
+## 技術スタック
 
-```txt
-npm run typecheck
-```
+- TypeScript / Hono（API・JSX UI）
+- Cloudflare Workers / D1（SQLite）
+- Drizzle ORM / Drizzle Kit
+- Vite / npm
 
-Then pass `Env` as the generic when instantiating `Hono`:
+## ディレクトリ構成
 
-```ts
-// src/index.ts
-const app = new Hono<{ Bindings: Env }>()
+```text
+├── src/
+│   ├── index.tsx          # Workerのエントリーポイント・API
+│   ├── pages.tsx          # Todo画面
+│   ├── hello.tsx          # サンプルコンポーネント
+│   └── db/schema.ts      # DBスキーマ
+├── drizzle/              # DBマイグレーション
+├── docs/                 # 開発ドキュメント
+├── cloudflare.config.ts  # Worker・D1設定
+├── drizzle.config.ts     # Drizzle設定
+├── vite.config.ts        # ビルド設定
+├── tsconfig.json         # TypeScript設定
+└── package.json          # 依存関係・スクリプト
 ```
