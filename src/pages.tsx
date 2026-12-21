@@ -49,7 +49,24 @@ const Pages = () => {
         currentTodos.map((todo) => (todo.id === id ? updatedTodo : todo)),
       );
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Todoの更新に失敗しました");
+      setError(
+        error instanceof Error ? error.message : "Todoの更新に失敗しました",
+      );
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    setError("");
+    try {
+      const res = await fetch(`/api/todos/${id}`, { method: "DELETE" });
+      if (!res.ok) {
+        throw new Error("Todoの削除に失敗しました");
+      }
+      setTodos((currentTodos) => currentTodos.filter((todo) => todo.id !== id));
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Todoの削除に失敗しました",
+      );
     }
   };
 
@@ -76,6 +93,7 @@ const Pages = () => {
               onChange={() => handleToggle(todo.id, todo.completed)}
             />
             <p>{todo.title}</p>
+            <button onClick={() => handleDelete(todo.id)}>削除</button>
           </div>
         );
       })}
